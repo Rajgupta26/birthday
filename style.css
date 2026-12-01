@@ -42,5 +42,5 @@
 }
 
 @media (orientation:portrait) {
-  #opening {object-fit:cover}
+  #opening {object-fit:cover;filter:brightness(1.55) saturate(1.12)}
 }
