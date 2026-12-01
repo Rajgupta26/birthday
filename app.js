@@ -46,45 +46,6 @@ dialog.onclose = () => $('viewer').replaceChildren();
 dialog.onkeydown = e => {if(e.key==='ArrowRight')show(current+1);if(e.key==='ArrowLeft')show(current-1);};
 const intro = $('intro');
 const opening = $('opening');
-const rain = $('rain');
-const portrait = matchMedia('(orientation: portrait)');
-const brush = rain.getContext('2d');
-let rainFrame = 0;
-
-function paintRain() {
-  cancelAnimationFrame(rainFrame);
-  if (!brush || intro.hidden || !portrait.matches || opening.paused) return;
-  const width = intro.clientWidth;
-  const height = intro.clientHeight;
-  const density = Math.min(devicePixelRatio, 2);
-  const pixels = Math.round(width * density);
-  const lines = Math.round(height * density);
-  if (rain.width !== pixels || rain.height !== lines) {
-    rain.width = pixels;
-    rain.height = lines;
-  }
-  brush.setTransform(density, 0, 0, density, 0, 0);
-  brush.clearRect(0, 0, width, height);
-  const step = Math.max(7, width / 95);
-  brush.font = 'bold ' + step + 'px monospace';
-  const message = 'HAPPYBIRTHDAY';
-  const time = opening.currentTime;
-  for (let col = 0; col * step < width; col++) {
-    const seed = Math.abs(Math.sin(col * 73.7 + 4.8));
-    const trail = Math.ceil(height / step * (0.22 + seed * 0.5));
-    const cycle = height + trail * step;
-    const head = ((time * (84 + 76 * seed) + seed * cycle) % cycle);
-    for (let j = 0; j < trail; j++) {
-      const y = head - j * step;
-      if (y < 0 || y > height + step) continue;
-      brush.fillStyle = 'rgba(226,49,141,' + (0.68 * (1 - j / trail)) + ')';
-      brush.fillText(message[(col + j) % message.length], col * step, y);
-    }
-  }
-  rainFrame = requestAnimationFrame(paintRain);
-}
-opening.addEventListener('playing', paintRain);
-portrait.addEventListener('change', paintRain);
 function finish() {
   opening.pause();
   intro.hidden = true;
