@@ -57,4 +57,21 @@
 .song img{display:block;width:57px;height:57px;border-radius:7px}
 .song small{display:block;margin-top:3px;color:#cbc6cc}
 #song-toggle{margin-left:auto;width:42px;height:42px;padding:0;border:0;border-radius:50%;font: bold 19px system-ui;background:#faf9f7;color:#211f23}
-@media(max-width:700px){.song{margin-inline:auto}}
+@media (max-width:700px) {
+  .song {
+    width:min(100%,264px);
+    margin:22px auto 4px;
+    padding:8px 11px 8px 9px;
+    gap:11px;
+    background:#faf2e4;
+    color:#51382e;
+    border:1px solid #cfbba1;
+    border-radius:5px;
+    box-shadow:0 2px 5px #63473712;
+    font:16px/1.2 Georgia,serif;
+  }
+  .song img {width:44px;height:44px;border-radius:2px}
+  .song strong {font-weight:500}
+  .song small {margin-top:3px;color:#765d50;font:italic 13px Georgia,serif}
+  #song-toggle {width:44px;height:44px;flex-shrink:0;background:#974f39;color:#fff8eb;font-size:16px}
+}
