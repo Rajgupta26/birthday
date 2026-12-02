@@ -21,8 +21,8 @@ function show(index) {
 const proportions = [960/1280, 1092/1280, 900/1600, 960/1280, 900/1599,
   960/1280, 1180/1572, 976/1599, 540/960, 360/640];
 memories.forEach(([id,label],index) => {
-  const tile = document.createElement('button'), caption = document.createElement('span');
-  caption.textContent = (id >= 8 ? '▷  ' : '') + label;
+  const tile = document.createElement('button');
+  tile.setAttribute('aria-label', 'Open ' + label);
   tile.style.setProperty('--ratio', proportions[id]);
   if ([3, 7].includes(index)) {
     const rowBreak = document.createElement('i');
@@ -36,7 +36,7 @@ memories.forEach(([id,label],index) => {
     rowBreak.setAttribute('aria-hidden', 'true');
     document.querySelector('.grid').append(rowBreak);
   }
-  tile.append(media(id,false),caption); tile.onclick = () => show(index);
+  tile.append(media(id,false)); tile.onclick = () => show(index);
   document.querySelector('.grid').append(tile);
 });
 $('next').onclick = () => show(current+1);
@@ -45,34 +45,37 @@ $('close').onclick = () => dialog.close();
 dialog.onclose = () => $('viewer').replaceChildren();
 dialog.onkeydown = e => {if(e.key==='ArrowRight')show(current+1);if(e.key==='ArrowLeft')show(current-1);};
 const intro = $('intro');
-const opening = $('opening');
-function finish() {
-  opening.pause();
+const envelope = $('envelope');
+const flowers = $('flowers');
+function play() {
+  intro.classList.remove('revealing');
+  flowers.load();
+  intro.hidden = false;
+  envelope.hidden = false;
+  document.querySelector('header').inert = true;
+  document.querySelector('main').inert = true;
+  document.body.style.overflow = 'hidden';
+  if (document.activeElement === $('replay')) envelope.focus({preventScroll:true});
+}
+function finishFlowers() {
+  flowers.pause();
   intro.hidden = true;
   document.querySelector('header').inert = false;
   document.querySelector('main').inert = false;
   document.body.style.overflow = '';
   $('replay').focus({preventScroll:true});
 }
-async function startPlayback() {
-  $('start').hidden = true;
-  try {
-    await opening.play();
-  } catch (error) {
-    if (error.name !== 'AbortError') $('start').hidden = false;
+envelope.onclick = async () => {
+  envelope.hidden = true;
+  try { await flowers.play(); }
+  catch { envelope.hidden = false; envelope.focus(); }
+};
+flowers.ontimeupdate = () => {
+  if (flowers.currentTime >= 6.7 && !intro.classList.contains('revealing')) {
+    intro.classList.add('revealing');
+    setTimeout(finishFlowers, 430);
   }
-}
-function play() {
-  intro.hidden = false;
-  document.querySelector('header').inert = true;
-  document.querySelector('main').inert = true;
-  document.body.style.overflow = 'hidden';
-  opening.currentTime = 0;
-  $('skip').focus({preventScroll:true});
-  startPlayback();
-}
-opening.onended = finish;
-$('start').onclick = startPlayback;
-$('skip').onclick = finish;
+};
+flowers.onended = finishFlowers;
 $('replay').onclick = play;
 play();

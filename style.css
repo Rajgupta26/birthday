@@ -41,6 +41,15 @@
   .collage{width:min(66%,300px)}
 }
 
-@media (orientation:portrait) {
-  #opening {object-fit:cover}
-}
+
+
+#intro {background:#ede6d5}
+.flower-stage {position:relative;width:min(100%,177vh);aspect-ratio:16/9}
+#flowers {display:block;width:100%;height:100%}
+#envelope {position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);width:18%;height:27%;min-height:44px;border:0;border-radius:3px;padding:0;background:transparent}
+#envelope span {position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#694c42;font:italic 16px Georgia}
+@media(orientation:portrait){.flower-stage{width:100%;height:100%;aspect-ratio:auto}#flowers{object-fit:cover}#envelope{width:min(58vw,28vh);height:22%}}
+#envelope:focus-visible {outline:2px dashed #856754;outline-offset:7px}
+
+#intro {transition:opacity .42s ease-out}
+#intro.revealing {opacity:0}
