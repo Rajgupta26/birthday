@@ -1,5 +1,19 @@
 const $ = id => document.getElementById(id);
 const memories = [[5,'The two of us'],[7,'A flower for you'],[2,'Kisses'],[6,'In the sunshine'],[1,'Pretty in pink'],[3,'A quiet moment'],[4,'All dressed up'],[0,'Birthday girl'],[8,'A little film'],[9,'One more moment']];
+// Shuffle in a single cycle so every print moves on each refresh.
+const photos = memories.filter(([id]) => id < 8);
+let order = photos.map(([id]) => id);
+try {
+  const saved = JSON.parse(sessionStorage.getItem('birthday-photo-order'));
+  if (Array.isArray(saved) && saved.length === photos.length &&
+      new Set(saved).size === photos.length && saved.every(id => order.includes(id))) order = saved;
+} catch {}
+for (let i = order.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * i);
+  [order[i], order[j]] = [order[j], order[i]];
+}
+try { sessionStorage.setItem('birthday-photo-order', JSON.stringify(order)); } catch {}
+memories.splice(0, photos.length, ...order.map(id => photos.find(photo => photo[0] === id)));
 const dialog = document.querySelector('dialog');
 function media(id, expanded) {
   const video = id >= 8;
@@ -61,7 +75,7 @@ toggle.onclick = () => {
 function play() {
   song.pause();
   intro.classList.remove('revealing');
-  flowers.getContext('2d').clearRect(0, 0, 800, 450);
+  flowers.getContext('2d').clearRect(0, 0, 960, 540);
   intro.hidden = false;
   envelope.hidden = false;
   envelope.querySelector('span').textContent = 'Tap the envelope to open';
@@ -103,15 +117,15 @@ envelope.onclick = async () => {
       envelope.hidden = true;
       for (let frame = 0; frame < 8; frame++) {
         await new Promise(requestAnimationFrame);
-        context.drawImage(sheet, frame % 4 * 800, Math.floor(frame / 4) * 450,
-          800, 450, 0, 0, 800, 450);
+        context.drawImage(sheet, frame % 4 * 960, Math.floor(frame / 4) * 540,
+          960, 540, 0, 0, 960, 540);
         if (index === 10 && frame === 3) intro.classList.add('revealing');
         await new Promise(resolve => setTimeout(resolve, 72));
       }
     }
     finishFlowers();
   } catch {
-    context.clearRect(0, 0, 800, 450);
+    context.clearRect(0, 0, 960, 540);
     envelope.hidden = false;
     envelope.querySelector('span').textContent = 'Tap to try again';
   } finally {
