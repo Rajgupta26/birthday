@@ -83,3 +83,5 @@
   header nav a,header nav button {display:inline-flex;align-items:center;justify-content:center;min-height:40px}
   header nav button {padding:0 9px;font:inherit}
 }
+
+#flowers {background: center / cover url(media/envelope-frame.png)}

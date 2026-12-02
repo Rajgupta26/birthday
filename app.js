@@ -61,9 +61,10 @@ toggle.onclick = () => {
 function play() {
   song.pause();
   intro.classList.remove('revealing');
-  flowers.load();
+  flowers.getContext('2d').clearRect(0, 0, 800, 450);
   intro.hidden = false;
   envelope.hidden = false;
+  envelope.querySelector('span').textContent = 'Tap the envelope to open';
   document.querySelector('header').inert = true;
   document.querySelector('main').inert = true;
   document.body.style.overflow = 'hidden';
@@ -71,7 +72,7 @@ function play() {
 }
 function finishFlowers() {
   if (intro.hidden) return;
-  flowers.pause();
+
   song.play().catch(updatePlayer);
   intro.hidden = true;
   document.querySelector('header').inert = false;
@@ -79,17 +80,44 @@ function finishFlowers() {
   document.body.style.overflow = '';
   $('replay').focus({preventScroll:true});
 }
+const sheets = [];
+function loadSheet(index) {
+  if (!sheets[index]) {
+    sheets[index] = new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = () => { sheets[index] = null; reject(new Error('Flower image unavailable')); };
+      image.src = 'media/bloom-' + String(index).padStart(2, '0') + '.jpg';
+    });
+  }
+  return sheets[index];
+}
 envelope.onclick = async () => {
-  envelope.hidden = true;
-  try { await flowers.play(); }
-  catch { envelope.hidden = false; envelope.focus(); }
-};
-flowers.ontimeupdate = () => {
-  if (flowers.currentTime >= 6.7 && !intro.classList.contains('revealing')) {
-    intro.classList.add('revealing');
-    setTimeout(finishFlowers, 430);
+  if (envelope.disabled) return;
+  envelope.disabled = true;
+  const context = flowers.getContext('2d');
+  try {
+    for (let index = 0; index < 11; index++) {
+      const sheet = await loadSheet(index);
+      if (index < 10) loadSheet(index + 1).catch(() => {});
+      envelope.hidden = true;
+      for (let frame = 0; frame < 8; frame++) {
+        await new Promise(requestAnimationFrame);
+        context.drawImage(sheet, frame % 4 * 800, Math.floor(frame / 4) * 450,
+          800, 450, 0, 0, 800, 450);
+        if (index === 10 && frame === 3) intro.classList.add('revealing');
+        await new Promise(resolve => setTimeout(resolve, 72));
+      }
+    }
+    finishFlowers();
+  } catch {
+    context.clearRect(0, 0, 800, 450);
+    envelope.hidden = false;
+    envelope.querySelector('span').textContent = 'Tap to try again';
+  } finally {
+    envelope.disabled = false;
   }
 };
-flowers.onended = finishFlowers;
+loadSheet(0).catch(() => {});
 $('replay').onclick = play;
 play();
