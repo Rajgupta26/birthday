@@ -47,7 +47,19 @@ dialog.onkeydown = e => {if(e.key==='ArrowRight')show(current+1);if(e.key==='Arr
 const intro = $('intro');
 const envelope = $('envelope');
 const flowers = $('flowers');
+const song = $('song');
+const toggle = $('song-toggle');
+function updatePlayer() {
+  toggle.textContent = song.paused ? '▶' : 'Ⅱ';
+  toggle.setAttribute('aria-label', (song.paused ? 'Play' : 'Pause') + ' Jo Tum Mere Ho');
+}
+song.onplay = song.onpause = song.onended = updatePlayer;
+toggle.onclick = () => {
+  if (song.paused) song.play().catch(updatePlayer);
+  else song.pause();
+};
 function play() {
+  song.pause();
   intro.classList.remove('revealing');
   flowers.load();
   intro.hidden = false;
@@ -58,7 +70,9 @@ function play() {
   if (document.activeElement === $('replay')) envelope.focus({preventScroll:true});
 }
 function finishFlowers() {
+  if (intro.hidden) return;
   flowers.pause();
+  song.play().catch(updatePlayer);
   intro.hidden = true;
   document.querySelector('header').inert = false;
   document.querySelector('main').inert = false;

@@ -53,3 +53,8 @@
 
 #intro {transition:opacity .42s ease-out}
 #intro.revealing {opacity:0}
+.song{width:min(100%,320px);display:flex;align-items:center;gap:12px;margin:20px 0 0;padding:9px 12px 9px 9px;border-radius:15px;background:#211f23;color:#fff;text-align:left;font:15px system-ui;box-shadow:0 3px 9px #462e2824}
+.song img{display:block;width:57px;height:57px;border-radius:7px}
+.song small{display:block;margin-top:3px;color:#cbc6cc}
+#song-toggle{margin-left:auto;width:42px;height:42px;padding:0;border:0;border-radius:50%;font: bold 19px system-ui;background:#faf9f7;color:#211f23}
+@media(max-width:700px){.song{margin-inline:auto}}
